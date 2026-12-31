@@ -29,16 +29,16 @@ def _open_source(source: Any, encoding: str) -> io.StringIO:
         text = source.read()
         if isinstance(text, bytes):
             text = text.decode(encoding)
-        return io.StringIO(text)
-    if isinstance(source, os.PathLike):
+    elif isinstance(source, os.PathLike) or (
+        isinstance(source, str) and os.path.exists(source)
+    ):
         with open(source, "r", encoding=encoding, newline="") as f:
-            return io.StringIO(f.read())
-    if isinstance(source, str):
-        if os.path.exists(source):
-            with open(source, "r", encoding=encoding, newline="") as f:
-                return io.StringIO(f.read())
-        return io.StringIO(source)
-    raise TypeError(f"CSV reader cannot read from {type(source).__name__}")
+            text = f.read()
+    elif isinstance(source, str):
+        text = source
+    else:
+        raise TypeError(f"CSV reader cannot read from {type(source).__name__}")
+    return io.StringIO(text, newline="")
 
 
 def _unflatten(flat: dict, sep: str) -> dict:

@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 import tempfile
 import unittest
+from pathlib import Path
 
 from json_to_many import convert
 from json_to_many.converters.csv_converter import JsonToCSV
@@ -68,6 +70,23 @@ class TestCsvReader(unittest.TestCase):
         records = read_csv(csv_text)
         self.assertEqual(records[0]["bio"], "Hello, world")
         self.assertEqual(records[1]["bio"], "line one\nline two")
+
+    def test_cr_records_preserve_quoted_newlines(self):
+        text = 'id,bio\r1,"line one\r\nline two"\r2,"a\rb"\r'
+        expected = [{"id": 1, "bio": "line one\r\nline two"}, {"id": 2, "bio": "a\rb"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "records.csv"
+            path.write_bytes(text.encode())
+            sources = [
+                text,
+                io.StringIO(text),
+                io.BytesIO(text.encode()),
+                path,
+                str(path),
+            ]
+            for source in sources:
+                with self.subTest(source=source):
+                    self.assertEqual(read_csv(source), expected)
 
     def test_unicode(self):
         csv_text = "id,name\n1,日本語\n2,Ångström\n"
