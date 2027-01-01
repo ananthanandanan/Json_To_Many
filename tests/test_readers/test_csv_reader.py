@@ -144,6 +144,18 @@ class TestConvertCsvDispatch(unittest.TestCase):
         result = convert(csv_text, "json", from_format="csv")
         self.assertEqual(json.loads(result.data), [{"id": 1, "name": "Alice"}])
 
+    def test_csv_to_csv_preserves_delimiter_and_quotechar(self):
+        csv_text = "id;name;role\n1;'Doe; Jane';admin\n"
+        result = convert(
+            csv_text,
+            "csv",
+            from_format="csv",
+            delimiter=";",
+            quotechar="'",
+            columns=["name", "id"],
+        )
+        self.assertEqual(result.data.splitlines(), ["name;id", "'Doe; Jane';1"])
+
     def test_convert_csv_to_markdown(self):
         csv_text = "id,name\n1,Alice\n2,Bob\n"
         result = convert(csv_text, "markdown", from_format="csv")

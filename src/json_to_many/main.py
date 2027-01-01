@@ -79,6 +79,10 @@ def convert(
             k: options.pop(k) for k in list(options) if k in CSV_READER_OPTIONS
         }
         data = read_csv(json_input, **reader_opts)
+        if fmt == "csv":
+            for key in ("delimiter", "quotechar"):
+                if key in reader_opts:
+                    options[key] = reader_opts[key]
     elif src_fmt == "jsonl":
         reader_opts = {
             k: options.pop(k) for k in list(options) if k in JSONL_READER_OPTIONS
